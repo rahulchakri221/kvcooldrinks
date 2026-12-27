@@ -125,7 +125,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
-  <!-- Three.js r128 -->
+  <!-- Three.js r128 with fallback -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
 
   <style>
@@ -136,7 +136,6 @@
       --green-deep: #155d35;
       --green-bright: #2e9e51;
       --gold: #d98a16;
-      --gold-soft: #fef3c7;
       --border: rgba(21, 93, 53, 0.12);
       --border-strong: rgba(21, 93, 53, 0.24);
       --shadow-soft: 0 20px 50px rgba(17, 68, 39, 0.09);
@@ -149,7 +148,6 @@
     html { scroll-behavior: smooth; background: var(--bg-page); color: var(--ink); overflow-x: hidden; }
     body { font-family: var(--font-sans); background: var(--bg-page); color: var(--ink); line-height: 1.65; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
 
-    /* Daylight Preloader */
     #preloader {
       position: fixed; inset: 0; z-index: 100;
       background: radial-gradient(circle at center, #ffffff 0%, #eaf6e8 100%);
@@ -159,7 +157,7 @@
     #preloader.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
     .preloader-brand { font-family: var(--font-display); font-size: clamp(2rem, 4vw, 3rem); font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--green-deep); }
     .preloader-bar { width: 170px; height: 3px; background: rgba(21, 93, 53, 0.12); border-radius: 99px; overflow: hidden; }
-    .preloader-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--green-bright), var(--gold)); animation: loadBar 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .preloader-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--green-bright), var(--gold)); animation: loadBar 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
     @keyframes loadBar { to { width: 100%; } }
 
     .container { width: min(1240px, 92%); margin-inline: auto; }
@@ -176,7 +174,7 @@
       display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
       padding: 0.8rem 1.48rem; border-radius: 999px; font-size: 0.88rem; font-weight: 600;
       text-decoration: none; cursor: pointer; border: 1px solid transparent;
-      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s, background 0.25s, border-color 0.25s;
+      transition: transform 0.25s, box-shadow 0.25s, background 0.25s, border-color 0.25s;
     }
     .btn:active { transform: scale(0.97); }
     .btn-primary { background: linear-gradient(135deg, #27994c 0%, #166537 100%); color: #ffffff; box-shadow: 0 12px 28px rgba(22, 101, 55, 0.24); }
@@ -185,12 +183,11 @@
     .btn-light:hover { background: #ffffff; border-color: var(--green-bright); transform: translateY(-2px); }
     .btn-sm { padding: 0.55rem 1.12rem; font-size: 0.82rem; }
 
-    /* Navbar */
     .navbar {
       position: fixed; top: 1rem; left: 50%; transform: translateX(-50%); width: min(1200px, 94%); z-index: 60;
       padding: 0.68rem 1.25rem; border-radius: 999px;
-      background: rgba(255, 255, 255, 0.8); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
-      border: 1px solid rgba(255, 255, 255, 0.92); box-shadow: 0 10px 30px rgba(21, 93, 53, 0.08);
+      background: rgba(255, 255, 255, 0.82); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.94); box-shadow: 0 10px 30px rgba(21, 93, 53, 0.08);
       display: flex; align-items: center; justify-content: space-between; gap: 1rem; transition: background 0.3s, box-shadow 0.3s;
     }
     .navbar.scrolled { background: rgba(255, 255, 255, 0.96); box-shadow: 0 16px 40px rgba(15, 44, 28, 0.12); }
@@ -203,17 +200,11 @@
     .nav-links a:hover { color: var(--green-bright); }
     .nav-actions { display: flex; align-items: center; gap: 0.6rem; }
     .mobile-toggle { display: none; background: #ffffff; border: 1px solid var(--border); color: var(--ink); width: 40px; height: 40px; border-radius: 50%; align-items: center; justify-content: center; cursor: pointer; }
-    .mobile-menu {
-      position: fixed; inset: 0; z-index: 55; background: rgba(248, 251, 246, 0.97); backdrop-filter: blur(20px);
-      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.7rem;
-      opacity: 0; pointer-events: none; transition: opacity 0.3s ease;
-    }
+    .mobile-menu { position: fixed; inset: 0; z-index: 55; background: rgba(248, 251, 246, 0.97); backdrop-filter: blur(20px); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.7rem; opacity: 0; pointer-events: none; transition: opacity 0.3s ease; }
     .mobile-menu.open { opacity: 1; pointer-events: auto; }
     .mobile-menu a { font-family: var(--font-display); font-size: 2rem; font-weight: 700; color: var(--ink); text-decoration: none; }
 
-    /* ============================================================
-       SUNLIT 3D HERO + FLOATING 3D PHOTO CARDS
-    ============================================================ */
+    /* Hero */
     .hero {
       position: relative; min-height: 100svh; width: 100%; display: flex; align-items: center; overflow: hidden;
       padding-top: 6rem; padding-bottom: 4rem;
@@ -225,62 +216,31 @@
     }
     .hero-sunrays {
       position: absolute; top: -20%; right: -8%; width: 72vw; height: 120%; pointer-events: none; z-index: 1;
-      background: conic-gradient(from 195deg at 75% 15%,
-        transparent 0deg, rgba(255, 244, 194, 0.48) 14deg, transparent 28deg,
-        rgba(255, 255, 255, 0.55) 42deg, transparent 58deg,
-        rgba(187, 247, 208, 0.35) 75deg, transparent 95deg);
-      filter: blur(28px);
-      animation: rayShimmer 12s ease-in-out infinite alternate;
+      background: conic-gradient(from 195deg at 75% 15%, transparent 0deg, rgba(255, 244, 194, 0.48) 14deg, transparent 28deg, rgba(255, 255, 255, 0.55) 42deg, transparent 58deg, rgba(187, 247, 208, 0.35) 75deg, transparent 95deg);
+      filter: blur(28px); animation: rayShimmer 12s ease-in-out infinite alternate;
     }
-    @keyframes rayShimmer {
-      from { transform: rotate(-2deg) scale(1); opacity: 0.78; }
-      to { transform: rotate(3deg) scale(1.05); opacity: 0.96; }
-    }
+    @keyframes rayShimmer { from { transform: rotate(-2deg) scale(1); opacity: 0.78; } to { transform: rotate(3deg) scale(1.05); opacity: 0.96; } }
     #hero-3d-canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; cursor: grab; touch-action: pan-y; }
     #hero-3d-canvas:active { cursor: grabbing; }
-    .hero-daylight-scrim {
-      position: absolute; inset: 0; z-index: 3; pointer-events: none;
-      background: linear-gradient(90deg, rgba(250, 253, 248, 0.94) 0%, rgba(250, 253, 248, 0.76) 38%, rgba(250, 253, 248, 0.08) 65%, transparent 100%);
-    }
+    .hero-daylight-scrim { position: absolute; inset: 0; z-index: 3; pointer-events: none; background: linear-gradient(90deg, rgba(250, 253, 248, 0.94) 0%, rgba(250, 253, 248, 0.76) 38%, rgba(250, 253, 248, 0.08) 65%, transparent 100%); }
 
     .hero-inner { position: relative; z-index: 5; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); align-items: center; gap: 2rem; pointer-events: none; }
     .hero-content { pointer-events: auto; max-width: 610px; }
-
     .pill-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.65rem; margin-bottom: 1.25rem; }
-    .status-pill {
-      display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.44rem 0.95rem; border-radius: 999px;
-      background: rgba(255, 255, 255, 0.92); border: 1px solid rgba(46, 158, 81, 0.25); box-shadow: 0 6px 18px rgba(21, 93, 53, 0.08);
-      font-size: 0.78rem; font-weight: 600; color: var(--green-deep);
-    }
+    .status-pill { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.44rem 0.95rem; border-radius: 999px; background: rgba(255, 255, 255, 0.92); border: 1px solid rgba(46, 158, 81, 0.25); box-shadow: 0 6px 18px rgba(21, 93, 53, 0.08); font-size: 0.78rem; font-weight: 600; color: var(--green-deep); }
     .pulse-dot { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 10px rgba(34, 197, 94, 0.7); animation: pulse 2s infinite; }
     @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.5; transform: scale(1.3); } }
     .rating-pill { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.44rem 0.95rem; border-radius: 999px; background: #fffbeb; border: 1px solid #fcd34d; font-size: 0.78rem; font-weight: 700; color: #b45309; }
-
     .hero-title { font-family: var(--font-display); font-size: clamp(2.85rem, 5.5vw, 5rem); font-weight: 700; line-height: 1.01; letter-spacing: -0.02em; color: var(--ink); margin-bottom: 1.15rem; }
-    .hero-title .accent {
-      display: block; font-style: italic; font-weight: 600;
-      background: linear-gradient(120deg, #166534 0%, #2eb85c 50%, #d98a16 100%);
-      -webkit-background-clip: text; background-clip: text; color: transparent;
-    }
+    .hero-title .accent { display: block; font-style: italic; font-weight: 600; background: linear-gradient(120deg, #166534 0%, #2eb85c 50%, #d98a16 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
     .hero-subtitle { font-size: clamp(1rem, 1.3vw, 1.12rem); color: var(--ink-soft); max-width: 520px; margin-bottom: 1.75rem; }
     .hero-cta-group { display: flex; flex-wrap: wrap; align-items: center; gap: 0.85rem; margin-bottom: 1.85rem; }
-
-    .hero-meta-bar {
-      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem;
-      padding: 1.05rem 1.25rem; border-radius: 20px; background: rgba(255, 255, 255, 0.86); backdrop-filter: blur(14px);
-      border: 1px solid rgba(255, 255, 255, 0.95); box-shadow: var(--shadow-card); max-width: 575px;
-    }
+    .hero-meta-bar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; padding: 1.05rem 1.25rem; border-radius: 20px; background: rgba(255, 255, 255, 0.86); backdrop-filter: blur(14px); border: 1px solid rgba(255, 255, 255, 0.95); box-shadow: var(--shadow-card); max-width: 575px; }
     .meta-item strong { display: block; font-size: 0.88rem; font-weight: 700; color: var(--ink); }
     .meta-item span { font-size: 0.74rem; color: var(--ink-soft); }
 
-    /* Floating 3D Photo Cards in Hero */
     .hero-floating-photos { position: relative; height: 460px; pointer-events: none; perspective: 1200px; }
-    .hero-photo-pill {
-      position: absolute; pointer-events: auto; width: 164px; padding: 0.45rem; border-radius: 20px;
-      background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(12px);
-      border: 1px solid #ffffff; box-shadow: 0 20px 45px rgba(15, 44, 28, 0.16);
-      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.45s; cursor: pointer;
-    }
+    .hero-photo-pill { position: absolute; pointer-events: auto; width: 164px; padding: 0.45rem; border-radius: 20px; background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(12px); border: 1px solid #ffffff; box-shadow: 0 20px 45px rgba(15, 44, 28, 0.16); transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.45s; cursor: pointer; }
     .hero-photo-pill img { width: 100%; height: 114px; object-fit: cover; border-radius: 14px; display: block; background: #e8f5e9; }
     .hero-photo-pill span { display: block; text-align: center; font-size: 0.72rem; font-weight: 700; color: var(--ink); padding-top: 0.35rem; }
     .hero-photo-1 { top: 6%; right: 2%; animation: floatCard1 5.5s ease-in-out infinite alternate; }
@@ -289,65 +249,39 @@
     @keyframes floatCard1 { from { transform: rotateY(-14deg) rotateX(6deg) rotateZ(4deg) translateY(0); } to { transform: rotateY(-10deg) rotateX(3deg) rotateZ(2deg) translateY(-10px); } }
     @keyframes floatCard2 { from { transform: rotateY(-12deg) rotateX(-5deg) rotateZ(-4deg) translateY(0); } to { transform: rotateY(-8deg) rotateX(-2deg) rotateZ(-2deg) translateY(10px); } }
 
-    .hero-3d-controls {
-      position: absolute; right: 4%; bottom: 1.5rem; z-index: 6;
-      display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem; padding: 0.45rem; border-radius: 999px;
-      background: rgba(255, 255, 255, 0.88); backdrop-filter: blur(14px);
-      border: 1px solid rgba(21, 93, 53, 0.14); box-shadow: 0 12px 32px rgba(15, 44, 28, 0.1);
-    }
+    .hero-3d-controls { position: absolute; right: 4%; bottom: 1.5rem; z-index: 6; display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem; padding: 0.45rem; border-radius: 999px; background: rgba(255, 255, 255, 0.88); backdrop-filter: blur(14px); border: 1px solid rgba(21, 93, 53, 0.14); box-shadow: 0 12px 32px rgba(15, 44, 28, 0.1); }
     .cam-btn { border: none; background: transparent; color: var(--ink-soft); padding: 0.45rem 0.9rem; border-radius: 999px; font-size: 0.76rem; font-weight: 600; cursor: pointer; transition: all 0.25s; }
     .cam-btn.active { background: linear-gradient(135deg, #27994c, #166537); color: #ffffff; box-shadow: 0 4px 12px rgba(22, 101, 55, 0.25); }
     .drag-badge { padding-inline: 0.65rem; font-size: 0.72rem; font-weight: 600; color: var(--green-deep); display: inline-flex; align-items: center; gap: 0.35rem; border-left: 1px solid var(--border); }
 
-    /* Marquee */
     .marquee-wrap { background: linear-gradient(90deg, #166534, #228848, #166534); padding-block: 0.9rem; overflow: hidden; }
     .marquee-track { display: flex; width: max-content; gap: 2.5rem; animation: marquee 28s linear infinite; }
     .marquee-item { display: flex; align-items: center; gap: 0.85rem; font-size: 0.8rem; font-weight: 600; letter-spacing: 0.15em; text-transform: uppercase; color: #f0fdf4; white-space: nowrap; }
     .marquee-dot { width: 6px; height: 6px; border-radius: 50%; background: #fde047; }
     @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 
-    /* ============================================================
-       3D INTERACTIVE PHOTO GALLERY
-    ============================================================ */
+    /* 3D Gallery */
     .gallery-section { background: linear-gradient(180deg, #ffffff 0%, #f1f8ef 100%); }
     .gallery-header { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1.5rem; margin-bottom: 2.5rem; }
-    .photo-mode-switch {
-      display: inline-flex; gap: 0.35rem; padding: 0.35rem; border-radius: 999px;
-      background: #e5f3e2; border: 1px solid var(--border);
-    }
-    .mode-btn {
-      border: none; background: transparent; color: var(--ink-soft); padding: 0.48rem 1rem;
-      border-radius: 999px; font-size: 0.8rem; font-weight: 600; cursor: pointer; transition: all 0.25s;
-    }
+    .photo-mode-switch { display: inline-flex; gap: 0.35rem; padding: 0.35rem; border-radius: 999px; background: #e5f3e2; border: 1px solid var(--border); }
+    .mode-btn { border: none; background: transparent; color: var(--ink-soft); padding: 0.48rem 1rem; border-radius: 999px; font-size: 0.8rem; font-weight: 600; cursor: pointer; transition: all 0.25s; }
     .mode-btn.active { background: #166537; color: #ffffff; box-shadow: 0 4px 12px rgba(22, 101, 55, 0.22); }
 
     .photo-3d-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.8rem; perspective: 1400px; }
-    .tilt-photo-card {
-      position: relative; border-radius: 26px; background: #ffffff; padding: 0.85rem;
-      border: 1px solid rgba(21, 93, 53, 0.12); box-shadow: 0 22px 48px rgba(15, 44, 28, 0.1);
-      transform-style: preserve-3d; transition: transform 0.2s ease-out, box-shadow 0.3s ease; cursor: pointer;
-    }
+    .tilt-photo-card { position: relative; border-radius: 26px; background: #ffffff; padding: 0.85rem; border: 1px solid rgba(21, 93, 53, 0.12); box-shadow: 0 22px 48px rgba(15, 44, 28, 0.1); transform-style: preserve-3d; transition: transform 0.2s ease-out, box-shadow 0.3s ease; cursor: pointer; }
     .tilt-photo-card:hover { box-shadow: 0 32px 64px rgba(21, 93, 53, 0.18); }
     .tilt-img-wrap { position: relative; height: 270px; border-radius: 19px; overflow: hidden; background: #e8f5e9; transform: translateZ(18px); }
     .tilt-img-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1); }
     .tilt-photo-card:hover .tilt-img-wrap img { transform: scale(1.07); }
     .tilt-glare { position: absolute; inset: 0; pointer-events: none; border-radius: 19px; opacity: 0; transition: opacity 0.3s; mix-blend-mode: overlay; }
     .tilt-photo-card:hover .tilt-glare { opacity: 1; }
-    .tilt-badge {
-      position: absolute; top: 1.55rem; left: 1.55rem; padding: 0.38rem 0.85rem; border-radius: 999px;
-      background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(8px); color: var(--green-deep);
-      font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
-      box-shadow: 0 10px 24px rgba(15, 44, 28, 0.18); transform: translateZ(48px); pointer-events: none;
-    }
+    .tilt-badge { position: absolute; top: 1.55rem; left: 1.55rem; padding: 0.38rem 0.85rem; border-radius: 999px; background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(8px); color: var(--green-deep); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; box-shadow: 0 10px 24px rgba(15, 44, 28, 0.18); transform: translateZ(48px); pointer-events: none; }
     .tilt-caption { padding: 1rem 0.55rem 0.45rem; transform: translateZ(26px); }
     .tilt-caption h3 { font-family: var(--font-display); font-size: 1.55rem; font-weight: 700; color: var(--ink); line-height: 1.15; margin-bottom: 0.25rem; }
     .tilt-caption p { font-size: 0.86rem; color: var(--ink-soft); }
 
     /* Lightbox */
-    .lightbox {
-      position: fixed; inset: 0; z-index: 98; background: rgba(244, 250, 243, 0.92); backdrop-filter: blur(18px);
-      display: flex; align-items: center; justify-content: center; padding: 1.5rem; opacity: 0; pointer-events: none; transition: opacity 0.3s ease;
-    }
+    .lightbox { position: fixed; inset: 0; z-index: 98; background: rgba(244, 250, 243, 0.92); backdrop-filter: blur(18px); display: flex; align-items: center; justify-content: center; padding: 1.5rem; opacity: 0; pointer-events: none; transition: opacity 0.3s ease; }
     .lightbox.open { opacity: 1; pointer-events: auto; }
     .lightbox-box { position: relative; max-width: 820px; width: 100%; background: #ffffff; padding: 1rem; border-radius: 28px; box-shadow: 0 30px 70px rgba(15, 44, 28, 0.2); border: 1px solid var(--border); }
     .lightbox-box img { width: 100%; max-height: 70vh; object-fit: cover; border-radius: 20px; display: block; background: #e8f5e9; }
@@ -495,9 +429,7 @@
   </div>
 
   <main id="top">
-    <!-- ============================================================
-         SUNLIT 3D HERO + FLOATING 3D PHOTO CARDS
-    ============================================================ -->
+    <!-- Hero -->
     <section class="hero" aria-label="KV Coconuts Sunlit 3D Showcase">
       <div class="hero-sunrays" aria-hidden="true"></div>
       <canvas id="hero-3d-canvas" aria-label="Interactive 3D tender coconut and chilled glass soft drink"></canvas>
@@ -531,14 +463,13 @@
           </div>
         </div>
 
-        <!-- Floating 3D Real Photo Cards -->
         <div class="hero-floating-photos">
           <div class="hero-photo-pill hero-photo-1" data-lightbox-trigger data-title="Fresh Cut Tender Coconut (Elaneer)">
             <img class="integrated-photo" data-real="https://upload.wikimedia.org/wikipedia/commons/1/1e/Fresh_Tender_Coconut_-_Cut.jpg" data-studio="cut-coconut" referrerpolicy="no-referrer" alt="Freshly cut green tender coconut with straw" />
             <span>Fresh Cut Elaneer</span>
           </div>
           <div class="hero-photo-pill hero-photo-2" data-lightbox-trigger data-title="Chilled Soft Drinks Cooler">
-            <img class="integrated-photo" data-real="https://upload.wikimedia.org/wikipedia/commons/thumb/1/1a/Soft_drink_shelf_2.jpg/800px-Soft_drink_shelf_2.jpg" data-studio="soda-cooler" referrerpolicy="no-referrer" alt="Chilled soft drink bottles stocked in refrigerator" />
+            <img class="integrated-photo" data-real="https://upload.wikimedia.org/wikipedia/commons/1/1a/Soft_drink_shelf_2.jpg" data-studio="soda-cooler" referrerpolicy="no-referrer" alt="Chilled soft drink bottles stocked in refrigerator" />
             <span>2°C Chilled Sodas</span>
           </div>
         </div>
@@ -569,9 +500,7 @@
       </div>
     </div>
 
-    <!-- ============================================================
-         3D INTERACTIVE PHOTO SHOWCASE GALLERY
-    ============================================================ -->
+    <!-- 3D Photo Gallery -->
     <section id="gallery-3d" class="section-pad gallery-section">
       <div class="container">
         <div class="gallery-header reveal">
@@ -592,10 +521,7 @@
               <div class="tilt-glare"></div>
             </div>
             <span class="tilt-badge">Picked Fresh Daily</span>
-            <div class="tilt-caption">
-              <h3>Green Tender Coconuts</h3>
-              <p>Plump, sweet farm-fresh coconuts loaded every morning for maximum water &amp; flavor.</p>
-            </div>
+            <div class="tilt-caption"><h3>Green Tender Coconuts</h3><p>Plump, sweet farm-fresh coconuts loaded every morning for maximum water &amp; flavor.</p></div>
           </article>
 
           <article class="tilt-photo-card reveal" data-lightbox-trigger data-title="Fresh Cut Tender Coconut with Straw">
@@ -604,34 +530,25 @@
               <div class="tilt-glare"></div>
             </div>
             <span class="tilt-badge">Cracked to Order</span>
-            <div class="tilt-caption">
-              <h3>Chilled Elaneer &amp; Malai</h3>
-              <p>Cleanly trimmed and opened right in front of you — 100% pure natural electrolytes.</p>
-            </div>
+            <div class="tilt-caption"><h3>Chilled Elaneer &amp; Malai</h3><p>Cleanly trimmed and opened right in front of you — 100% pure natural electrolytes.</p></div>
           </article>
 
           <article class="tilt-photo-card reveal" data-lightbox-trigger data-title="Pure Tender Coconut Water with Lime">
             <div class="tilt-img-wrap">
-              <img class="integrated-photo" data-real="https://upload.wikimedia.org/wikipedia/commons/5/52/Fresh_coconut_water.jpg" data-studio="coconut-glass" referrerpolicy="no-referrer" alt="Fresh tender coconut water in glass" />
+              <img class="integrated-photo" data-real="https://upload.wikimedia.org/wikipedia/commons/e/e5/Tender_Coconut_Water.jpg" data-studio="coconut-glass" referrerpolicy="no-referrer" alt="Fresh tender coconut water in glass with lemon" />
               <div class="tilt-glare"></div>
             </div>
             <span class="tilt-badge">Hydration Boost</span>
-            <div class="tilt-caption">
-              <h3>Tender Coconut Cooler</h3>
-              <p>Naturally cool coconut water optionally finished with a bright squeeze of fresh lime.</p>
-            </div>
+            <div class="tilt-caption"><h3>Tender Coconut Cooler</h3><p>Naturally cool coconut water optionally finished with a bright squeeze of fresh lime.</p></div>
           </article>
 
           <article class="tilt-photo-card reveal" data-lightbox-trigger data-title="Frost-Chilled Classic Cola Bottle">
             <div class="tilt-img-wrap">
-              <img class="integrated-photo" data-real="https://upload.wikimedia.org/wikipedia/commons/thumb/e/e8/15-09-26-RalfR-WLC-0098_-_Coca-Cola_glass_bottle_%28Germany%29.jpg/640px-15-09-26-RalfR-WLC-0098_-_Coca-Cola_glass_bottle_%28Germany%29.jpg" data-studio="cola-bottle" referrerpolicy="no-referrer" alt="Chilled glass cola soft drink bottle with condensation" />
+              <img class="integrated-photo" data-real="https://upload.wikimedia.org/wikipedia/commons/e/e8/15-09-26-RalfR-WLC-0098_-_Coca-Cola_glass_bottle_%28Germany%29.jpg" data-studio="cola-bottle" referrerpolicy="no-referrer" alt="Chilled glass cola soft drink bottle with condensation" />
               <div class="tilt-glare"></div>
             </div>
             <span class="tilt-badge">Ice-Cold Fizz</span>
-            <div class="tilt-caption">
-              <h3>Classic Glass Bottle Colas</h3>
-              <p>Frosty condensation on classic glass bottles &amp; PET packs straight from our deep cooler.</p>
-            </div>
+            <div class="tilt-caption"><h3>Classic Glass Bottle Colas</h3><p>Frosty condensation on classic glass bottles &amp; PET packs straight from our deep cooler.</p></div>
           </article>
 
           <article class="tilt-photo-card reveal" data-lightbox-trigger data-title="Sparkling Citrus Orange Soft Drink">
@@ -640,30 +557,22 @@
               <div class="tilt-glare"></div>
             </div>
             <span class="tilt-badge">Citrus Sparkle</span>
-            <div class="tilt-caption">
-              <h3>Orange, Lemon &amp; Masala Sodas</h3>
-              <p>Zesty carbonated orange, lemon-lime, and spiced jeera sodas for crisp refreshment.</p>
-            </div>
+            <div class="tilt-caption"><h3>Orange, Lemon &amp; Masala Sodas</h3><p>Zesty carbonated orange, lemon-lime, and spiced jeera sodas for crisp refreshment.</p></div>
           </article>
 
           <article class="tilt-photo-card reveal" data-lightbox-trigger data-title="Chilled Beverage Cooler Stock">
             <div class="tilt-img-wrap">
-              <img class="integrated-photo" data-real="https://upload.wikimedia.org/wikipedia/commons/thumb/1/1a/Soft_drink_shelf_2.jpg/800px-Soft_drink_shelf_2.jpg" data-studio="soda-cooler" referrerpolicy="no-referrer" alt="Rows of chilled soft drinks inside shop cooler" />
+              <img class="integrated-photo" data-real="https://upload.wikimedia.org/wikipedia/commons/1/1a/Soft_drink_shelf_2.jpg" data-studio="soda-cooler" referrerpolicy="no-referrer" alt="Rows of chilled soft drinks inside shop cooler" />
               <div class="tilt-glare"></div>
             </div>
             <span class="tilt-badge">Open Till 10 PM</span>
-            <div class="tilt-caption">
-              <h3>Always Stocked &amp; Chilled</h3>
-              <p>All your favorite cold beverages, juices, and sealed mineral water ready till 10 PM.</p>
-            </div>
+            <div class="tilt-caption"><h3>Always Stocked &amp; Chilled</h3><p>All your favorite cold beverages, juices, and sealed mineral water ready till 10 PM.</p></div>
           </article>
         </div>
       </div>
     </section>
 
-    <!-- ============================================================
-         REFRESHMENTS MENU WITH INTEGRATED PHOTOS
-    ============================================================ -->
+    <!-- Menu -->
     <section id="menu" class="section-pad menu-section">
       <div class="container">
         <div class="menu-header reveal">
@@ -693,7 +602,7 @@
 
           <article class="menu-card reveal" data-cat="soda">
             <div class="menu-photo-box">
-              <img class="integrated-photo" data-real="https://upload.wikimedia.org/wikipedia/commons/thumb/e/e8/15-09-26-RalfR-WLC-0098_-_Coca-Cola_glass_bottle_%28Germany%29.jpg/640px-15-09-26-RalfR-WLC-0098_-_Coca-Cola_glass_bottle_%28Germany%29.jpg" data-studio="cola-bottle" referrerpolicy="no-referrer" alt="Chilled soft drink bottle" />
+              <img class="integrated-photo" data-real="https://upload.wikimedia.org/wikipedia/commons/e/e8/15-09-26-RalfR-WLC-0098_-_Coca-Cola_glass_bottle_%28Germany%29.jpg" data-studio="cola-bottle" referrerpolicy="no-referrer" alt="Chilled soft drink bottle" />
               <span class="card-badge">Ice Cold</span>
             </div>
             <div class="menu-card-body">
@@ -715,7 +624,7 @@
 
           <article class="menu-card reveal" data-cat="coconut">
             <div class="menu-photo-box">
-              <img class="integrated-photo" data-real="https://upload.wikimedia.org/wikipedia/commons/5/52/Fresh_coconut_water.jpg" data-studio="coconut-glass" referrerpolicy="no-referrer" alt="Fresh tender coconut water" />
+              <img class="integrated-photo" data-real="https://upload.wikimedia.org/wikipedia/commons/e/e5/Tender_Coconut_Water.jpg" data-studio="coconut-glass" referrerpolicy="no-referrer" alt="Fresh tender coconut water" />
               <span class="card-badge">Wellness Pick</span>
             </div>
             <div class="menu-card-body">
@@ -726,7 +635,7 @@
 
           <article class="menu-card reveal" data-cat="soda">
             <div class="menu-photo-box">
-              <img class="integrated-photo" data-real="https://upload.wikimedia.org/wikipedia/commons/thumb/1/1a/Soft_drink_shelf_2.jpg/800px-Soft_drink_shelf_2.jpg" data-studio="soda-cooler" referrerpolicy="no-referrer" alt="Assorted chilled cold drinks in shop cooler" />
+              <img class="integrated-photo" data-real="https://upload.wikimedia.org/wikipedia/commons/1/1a/Soft_drink_shelf_2.jpg" data-studio="soda-cooler" referrerpolicy="no-referrer" alt="Assorted chilled cold drinks in shop cooler" />
               <span class="card-badge">Highway Boost</span>
             </div>
             <div class="menu-card-body">
@@ -737,7 +646,7 @@
 
           <article class="menu-card reveal" data-cat="coolers">
             <div class="menu-photo-box">
-              <img class="integrated-photo" data-real="https://upload.wikimedia.org/wikipedia/commons/5/5c/Coconut_Drink%2C_Pangandaran.JPG" data-studio="coconut-stack" referrerpolicy="no-referrer" alt="Fresh tender coconuts ready to drink" />
+              <img class="integrated-photo" data-real="https://upload.wikimedia.org/wikipedia/commons/8/84/Tender_coconut_2.jpg" data-studio="coconut-stack" referrerpolicy="no-referrer" alt="Fresh tender coconuts ready to drink" />
               <span class="card-badge">Double Fresh</span>
             </div>
             <div class="menu-card-body">
@@ -882,11 +791,11 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <!-- ============================================================
-       JAVASCRIPT: INTEGRATED 3D PHOTO STUDIO + HERO WEBGL ENGINE
+       JAVASCRIPT: ZERO-FAIL 2D STUDIO PHOTOS + DEDUPED REAL PHOTOS + 3D HERO
   ============================================================ -->
   <script>
     window.addEventListener('load', () => {
-      setTimeout(() => document.getElementById('preloader').classList.add('hidden'), 420);
+      setTimeout(() => document.getElementById('preloader').classList.add('hidden'), 400);
     });
     document.getElementById('yearNow').textContent = new Date().getFullYear();
 
@@ -921,7 +830,7 @@
       mobileToggle.setAttribute('aria-expanded', 'false');
     }));
 
-    // 3D Photo Tilt + Specular Glare
+    // 3D Photo Tilt + Glare
     document.querySelectorAll('.tilt-photo-card').forEach(card => {
       const glare = card.querySelector('.tilt-glare');
       card.addEventListener('mousemove', e => {
@@ -987,152 +896,233 @@
     document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
 
     // ============================================================
-    // BUILT-IN 3D STUDIO PHOTO GENERATOR + REAL PHOTO INTEGRATION
+    // 100% RELIABLE STUDIO PHOTO RENDERER (PURE 2D CANVAS, ZERO WEBGL FAIL)
     // ============================================================
-    window.addEventListener('DOMContentLoaded', () => {
-      if (typeof THREE === 'undefined') return;
+    const studioCache = {};
+    (function buildGuaranteedStudioPhotos() {
+      const W = 720, H = 540;
+      const c = document.createElement('canvas');
+      c.width = W; c.height = H;
+      const ctx = c.getContext('2d');
 
-      // 1) Offscreen 3D PBR Studio Photo Booth (Generates crisp 720x540 PNG data URLs!)
-      const studioCache = {};
-      function makeCoconutTex(hueShift = 0) {
-        const c = document.createElement('canvas'); c.width = 256; c.height = 256;
-        const ctx = c.getContext('2d');
-        const g = ctx.createLinearGradient(0, 0, 0, 256);
-        g.addColorStop(0, hueShift ? '#7ccf52' : '#72bf4d');
-        g.addColorStop(0.55, '#4c9936');
-        g.addColorStop(1, '#2f6e22');
-        ctx.fillStyle = g; ctx.fillRect(0, 0, 256, 256);
-        for (let i = 0; i < 240; i++) {
-          ctx.strokeStyle = i % 2 === 0 ? 'rgba(220,255,155,0.16)' : 'rgba(20,65,16,0.14)';
-          ctx.lineWidth = Math.random() * 1.8 + 0.5;
-          const x = Math.random() * 256;
-          ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x + (Math.random() - 0.5) * 10, 256); ctx.stroke();
-        }
-        const tex = new THREE.CanvasTexture(c); tex.encoding = THREE.sRGBEncoding; return tex;
+      function drawBackdrop(bgTop, bgBot, glowColor) {
+        const g = ctx.createLinearGradient(0, 0, W, H);
+        g.addColorStop(0, bgTop); g.addColorStop(1, bgBot);
+        ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+
+        // Sunlit Bokeh Glow
+        const rg = ctx.createRadialGradient(W * 0.72, H * 0.2, 20, W * 0.72, H * 0.2, 340);
+        rg.addColorStop(0, glowColor); rg.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = rg; ctx.fillRect(0, 0, W, H);
+
+        // Sunlit Stone Countertop
+        const tbl = ctx.createLinearGradient(0, H * 0.72, 0, H);
+        tbl.addColorStop(0, '#eef7eb'); tbl.addColorStop(1, '#d7ebd2');
+        ctx.fillStyle = tbl; ctx.fillRect(0, H * 0.72, W, H * 0.28);
       }
 
-      function generateStudioRenders() {
-        const w = 720, h = 540;
-        const rdr = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
-        rdr.setSize(w, h);
-        rdr.shadowMap.enabled = true;
-        rdr.toneMapping = THREE.ACESFilmicToneMapping;
-        rdr.toneMappingExposure = 1.18;
-        rdr.outputEncoding = THREE.sRGBEncoding;
+      function drawShadow(x, y, rx, ry) {
+        ctx.save();
+        ctx.fillStyle = 'rgba(18, 66, 36, 0.16)';
+        ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
 
-        const scn = new THREE.Scene();
-        scn.background = new THREE.Color(0xedf7ec);
-        const cam = new THREE.PerspectiveCamera(34, w / h, 0.1, 50);
+      function drawCoconut(cx, cy, scale, isOpen) {
+        ctx.save();
+        ctx.translate(cx, cy); ctx.scale(scale, scale);
+        drawShadow(8, 128, 95, 22);
 
-        const pm = new THREE.PMREMGenerator(rdr);
-        const es = new THREE.Scene(); es.background = new THREE.Color(0xeef8f1);
-        const p1 = new THREE.Mesh(new THREE.PlaneGeometry(12, 8), new THREE.MeshBasicMaterial({ color: 0xffffff }));
-        p1.position.set(4, 5, 5); p1.lookAt(0, 0, 0); es.add(p1);
-        scn.environment = pm.fromScene(es, 0.04).texture; pm.dispose();
+        // Green Husk Body
+        const cg = ctx.createRadialGradient(-35, -30, 15, 0, 0, 145);
+        cg.addColorStop(0, '#8fe05a'); cg.addColorStop(0.45, '#4da135'); cg.addColorStop(1, '#26611b');
+        ctx.fillStyle = cg;
+        ctx.beginPath();
+        if (isOpen) {
+          ctx.moveTo(-88, -68);
+          ctx.bezierCurveTo(-118, 10, -96, 118, 0, 128);
+          ctx.bezierCurveTo(96, 118, 118, 10, 88, -68);
+          ctx.closePath();
+        } else {
+          ctx.moveTo(0, -120);
+          ctx.bezierCurveTo(85, -100, 112, 10, 85, 95);
+          ctx.bezierCurveTo(45, 130, -45, 130, -85, 95);
+          ctx.bezierCurveTo(-112, 10, -85, -100, 0, -120);
+        }
+        ctx.fill();
 
-        scn.add(new THREE.HemisphereLight(0xffffff, 0xbfe8c6, 1.15));
-        const dl = new THREE.DirectionalLight(0xfff5db, 2.2);
-        dl.position.set(4, 7, 5); dl.castShadow = true; scn.add(dl);
-
-        const floor = new THREE.Mesh(new THREE.CircleGeometry(6, 48), new THREE.MeshStandardMaterial({ color: 0xf7fbf5, roughness: 0.4 }));
-        floor.rotation.x = -Math.PI / 2; floor.position.y = -1.25; floor.receiveShadow = true;
-        scn.add(floor);
-
-        const cocoTex = makeCoconutTex(0);
-        const glassMat = new THREE.MeshPhysicalMaterial({ color: 0xeefff7, roughness: 0.05, transmission: 0.92, transparent: true, ior: 1.52, clearcoat: 1.0 });
-
-        function renderSubject(type) {
-          const grp = new THREE.Group();
-          scn.add(grp);
-          if (type === 'cut-coconut' || type === 'coconut-stack') {
-            const count = type === 'coconut-stack' ? 3 : 1;
-            for (let i = 0; i < count; i++) {
-              const cg = new THREE.Group();
-              const pts = type === 'cut-coconut'
-                ? [new THREE.Vector2(0,-1.1), new THREE.Vector2(0.85,-0.75), new THREE.Vector2(1.0,0), new THREE.Vector2(0.75,0.75), new THREE.Vector2(0.62,0.75), new THREE.Vector2(0.6,0.4), new THREE.Vector2(0,0.4)]
-                : [new THREE.Vector2(0,-0.9), new THREE.Vector2(0.8,-0.55), new THREE.Vector2(0.92,0.15), new THREE.Vector2(0.6,0.85), new THREE.Vector2(0,0.98)];
-              const m = new THREE.Mesh(new THREE.LatheGeometry(pts, 48), new THREE.MeshStandardMaterial({ map: cocoTex, roughness: 0.36 }));
-              m.castShadow = true; cg.add(m);
-              if (type === 'cut-coconut') {
-                const rim = new THREE.Mesh(new THREE.TorusGeometry(0.63, 0.06, 16, 48), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.25 }));
-                rim.rotation.x = Math.PI / 2; rim.position.y = 0.74; cg.add(rim);
-                const wat = new THREE.Mesh(new THREE.CircleGeometry(0.6, 36), new THREE.MeshPhysicalMaterial({ color: 0xd9fcf2, roughness: 0.05, transmission: 0.85, transparent: true }));
-                wat.rotation.x = -Math.PI / 2; wat.position.y = 0.66; cg.add(wat);
-                const str = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 1.9, 16), new THREE.MeshStandardMaterial({ color: 0xe2bc78, roughness: 0.45 }));
-                str.position.set(0.2, 1.2, 0.05); str.rotation.z = -0.28; cg.add(str);
-              }
-              if (count === 3) {
-                const pos = [[-0.95, -0.35, -0.2], [0.92, -0.35, 0.1], [0.02, 0.72, -0.1]][i];
-                cg.position.set(pos[0], pos[1], pos[2]); cg.rotation.set(0.2 * i, 0.5 * i, 0.15 * (i - 1));
-              }
-              grp.add(cg);
-            }
-            cam.position.set(0, 1.0, type === 'coconut-stack' ? 5.8 : 4.8);
-          } else if (type === 'coconut-glass') {
-            const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.52, 1.75, 40, 1, true), glassMat);
-            cup.position.y = -0.25; cup.castShadow = true; grp.add(cup);
-            const liq = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.48, 1.35, 36), new THREE.MeshPhysicalMaterial({ color: 0xe6fff8, transmission: 0.8, transparent: true, opacity: 0.9, roughness: 0.08 }));
-            liq.position.y = -0.4; grp.add(liq);
-            const lime = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.06, 24), new THREE.MeshStandardMaterial({ color: 0x8be655, roughness: 0.35 }));
-            lime.position.set(0.55, 0.62, 0.1); lime.rotation.set(0.5, 0, -0.5); grp.add(lime);
-            const str = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.038, 2.0, 16), new THREE.MeshStandardMaterial({ color: 0x228848 }));
-            str.position.set(-0.18, 0.25, 0); str.rotation.z = 0.18; grp.add(str);
-            cam.position.set(0, 0.9, 4.5);
-          } else {
-            const count = type === 'soda-cooler' ? 3 : 1;
-            const colors = type === 'orange-soda' ? [0xff7a18] : (type === 'cola-bottle' ? [0x4a190c] : [0x22b855, 0xff7a18, 0x4a190c]);
-            for (let i = 0; i < count; i++) {
-              const bg = new THREE.Group();
-              const bPts = [new THREE.Vector2(0,-1.05), new THREE.Vector2(0.46,-1.05), new THREE.Vector2(0.48,0.05), new THREE.Vector2(0.28,0.5), new THREE.Vector2(0.17,0.85), new THREE.Vector2(0.17,1.34), new THREE.Vector2(0.2,1.38)];
-              const bot = new THREE.Mesh(new THREE.LatheGeometry(bPts, 40), glassMat);
-              bot.castShadow = true; bg.add(bot);
-              const sPts = [new THREE.Vector2(0,-0.96), new THREE.Vector2(0.42,-0.96), new THREE.Vector2(0.42,0.04), new THREE.Vector2(0.24,0.45), new THREE.Vector2(0.14,0.75), new THREE.Vector2(0,0.75)];
-              const sod = new THREE.Mesh(new THREE.LatheGeometry(sPts, 32), new THREE.MeshPhysicalMaterial({ color: colors[i % colors.length], transmission: 0.45, transparent: true, opacity: 0.94, roughness: 0.1 }));
-              bg.add(sod);
-              const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.22, 0.12, 20), new THREE.MeshStandardMaterial({ color: 0xe5b85c, metalness: 0.8, roughness: 0.2 }));
-              cap.position.y = 1.4; bg.add(cap);
-              if (count === 3) { bg.position.set((i - 1) * 1.15, -0.15, i === 1 ? 0.25 : -0.15); }
-              grp.add(bg);
-            }
-            const ice = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.38, 0.38), glassMat);
-            ice.position.set(-0.9, -1.0, 0.7); ice.rotation.set(0.3, 0.5, 0.2); grp.add(ice);
-            cam.position.set(0, 0.85, count === 3 ? 5.6 : 4.7);
-          }
-          cam.lookAt(0, 0, 0);
-          rdr.render(scn, cam);
-          studioCache[type] = rdr.domElement.toDataURL('image/png');
-          scn.remove(grp);
+        // Fibrous Sheen Lines
+        ctx.strokeStyle = 'rgba(220, 255, 165, 0.18)'; ctx.lineWidth = 2;
+        for (let i = -3; i <= 3; i++) {
+          ctx.beginPath(); ctx.moveTo(i * 22, -60); ctx.quadraticCurveTo(i * 28, 25, i * 16, 110); ctx.stroke();
         }
 
-        ['cut-coconut', 'coconut-stack', 'coconut-glass', 'cola-bottle', 'orange-soda', 'soda-cooler'].forEach(renderSubject);
-        rdr.dispose();
-      }
-      generateStudioRenders();
+        if (isOpen) {
+          // Cut Fibrous Collar
+          ctx.fillStyle = '#d7e8b0';
+          ctx.beginPath(); ctx.ellipse(0, -68, 88, 28, 0, 0, Math.PI * 2); ctx.fill();
+          // White Tender Meat Rim
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath(); ctx.ellipse(0, -70, 72, 22, 0, 0, Math.PI * 2); ctx.fill();
+          // Translucent Coconut Water Pool
+          const wg = ctx.createRadialGradient(-10, -72, 4, 0, -70, 62);
+          wg.addColorStop(0, '#ecfffb'); wg.addColorStop(1, '#a7e8d6');
+          ctx.fillStyle = wg;
+          ctx.beginPath(); ctx.ellipse(0, -69, 58, 16, 0, 0, Math.PI * 2); ctx.fill();
 
-      // 2) Wire all .integrated-photo elements with Real URL + Seamless Studio Render Fallback
-      const photoImgs = document.querySelectorAll('.integrated-photo');
+          // Bamboo Straw
+          ctx.save();
+          ctx.translate(16, -70); ctx.rotate(0.28);
+          const sg = ctx.createLinearGradient(-7, 0, 7, 0);
+          sg.addColorStop(0, '#e9c987'); sg.addColorStop(1, '#bf9347');
+          ctx.fillStyle = sg; ctx.fillRect(-7, -155, 14, 162);
+          ctx.fillStyle = '#9c7129'; ctx.beginPath(); ctx.ellipse(0, -155, 7, 2.5, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        }
+
+        // Dew Droplets
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
+        [[-48, -10, 4], [-55, 22, 3], [46, 5, 4.5], [32, 48, 3.2], [-18, 62, 3.5]].forEach(d => {
+          ctx.beginPath(); ctx.arc(d[0], d[1], d[2], 0, Math.PI * 2); ctx.fill();
+        });
+        ctx.restore();
+      }
+
+      function drawBottle(bx, by, scale, liqTop, liqBot, labelCol, labelText) {
+        ctx.save();
+        ctx.translate(bx, by); ctx.scale(scale, scale);
+        drawShadow(6, 152, 54, 15);
+
+        // Glass Bottle Silhouette
+        ctx.beginPath();
+        ctx.moveTo(-18, -140); ctx.lineTo(18, -140);
+        ctx.lineTo(20, -82); ctx.bezierCurveTo(46, -50, 48, -10, 46, 128);
+        ctx.quadraticCurveTo(46, 150, 0, 150); ctx.quadraticCurveTo(-46, 150, -46, 128);
+        ctx.bezierCurveTo(-48, -10, -46, -50, -20, -82);
+        ctx.closePath();
+
+        const bg = ctx.createLinearGradient(-46, 0, 46, 0);
+        bg.addColorStop(0, liqTop); bg.addColorStop(0.5, liqBot); bg.addColorStop(1, liqTop);
+        ctx.fillStyle = bg; ctx.fill();
+        ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)'; ctx.stroke();
+
+        // Label Band
+        ctx.fillStyle = labelCol;
+        ctx.fillRect(-45, 5, 90, 56);
+        ctx.fillStyle = '#ffffff'; ctx.font = 'bold 18px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(labelText, 0, 39);
+
+        // Glass Highlight Streak
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.42)';
+        ctx.fillRect(-30, -55, 11, 188);
+
+        // Gold Crown Cap
+        ctx.fillStyle = '#e5a93c';
+        ctx.fillRect(-20, -152, 40, 14);
+
+        // Condensation Drops & Fizz
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+        [[-22, -25, 3], [24, -12, 3.5], [16, 84, 3.2], [-18, 102, 4], [28, 115, 2.8]].forEach(d => {
+          ctx.beginPath(); ctx.arc(d[0], d[1], d[2], 0, Math.PI * 2); ctx.fill();
+        });
+        ctx.restore();
+      }
+
+      function drawIceCube(x, y, s, rot) {
+        ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
+        ctx.fillStyle = 'rgba(235, 253, 255, 0.78)';
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.95)'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.roundRect ? ctx.roundRect(-s/2, -s/2, s, s, 8) : ctx.rect(-s/2, -s/2, s, s);
+        ctx.fill(); ctx.stroke();
+        ctx.restore();
+      }
+
+      // 1. Cut Tender Coconut
+      drawBackdrop('#fffdf5', '#def2dc', 'rgba(253, 230, 138, 0.65)');
+      drawCoconut(W * 0.5, H * 0.56, 1.25, true);
+      drawIceCube(W * 0.22, H * 0.7, 46, 0.35);
+      drawIceCube(W * 0.78, H * 0.68, 42, -0.4);
+      studioCache['cut-coconut'] = c.toDataURL('image/png');
+
+      // 2. Green Coconut Stack
+      drawBackdrop('#f6fcf4', '#d8efd5', 'rgba(187, 247, 208, 0.7)');
+      drawCoconut(W * 0.34, H * 0.6, 0.95, false);
+      drawCoconut(W * 0.66, H * 0.6, 0.95, false);
+      drawCoconut(W * 0.5, H * 0.41, 0.98, false);
+      studioCache['coconut-stack'] = c.toDataURL('image/png');
+
+      // 3. Coconut Water Glass + Lime
+      drawBackdrop('#f3fbf8', '#daf2ec', 'rgba(167, 243, 208, 0.6)');
+      drawShadow(W * 0.5, H * 0.78, 90, 18);
+      ctx.fillStyle = 'rgba(232, 255, 250, 0.85)';
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(W * 0.38, H * 0.3); ctx.lineTo(W * 0.62, H * 0.3);
+      ctx.lineTo(W * 0.58, H * 0.77); ctx.lineTo(W * 0.42, H * 0.77); ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#5ee07e'; ctx.beginPath(); ctx.arc(W * 0.62, H * 0.3, 34, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(W * 0.62, H * 0.3, 27, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#9ef26b'; ctx.beginPath(); ctx.arc(W * 0.62, H * 0.3, 23, 0, Math.PI * 2); ctx.fill();
+      drawIceCube(W * 0.47, H * 0.48, 42, 0.25);
+      drawIceCube(W * 0.53, H * 0.62, 40, -0.35);
+      studioCache['coconut-glass'] = c.toDataURL('image/png');
+
+      // 4. Cola Glass Bottle
+      drawBackdrop('#fffaf2', '#e7f5e5', 'rgba(253, 224, 150, 0.65)');
+      drawBottle(W * 0.5, H * 0.5, 1.25, '#3b1208', '#8a2b14', '#b91c1c', 'ICE COLD');
+      drawIceCube(W * 0.28, H * 0.72, 48, 0.3);
+      drawIceCube(W * 0.73, H * 0.71, 44, -0.28);
+      studioCache['cola-bottle'] = c.toDataURL('image/png');
+
+      // 5. Orange Citrus Soda
+      drawBackdrop('#fffcf2', '#e4f5e2', 'rgba(254, 215, 170, 0.75)');
+      drawBottle(W * 0.5, H * 0.5, 1.25, '#ea580c', '#fb923c', '#155d35', 'CITRUS');
+      drawIceCube(W * 0.28, H * 0.72, 48, -0.22);
+      drawIceCube(W * 0.72, H * 0.72, 44, 0.4);
+      studioCache['orange-soda'] = c.toDataURL('image/png');
+
+      // 6. Chilled Soda Cooler Lineup
+      drawBackdrop('#f0faf5', '#d7efe2', 'rgba(186, 230, 253, 0.7)');
+      drawBottle(W * 0.28, H * 0.53, 1.0, '#15803d', '#4ade80', '#14532d', 'LIME');
+      drawBottle(W * 0.5, H * 0.5, 1.12, '#3b1208', '#8a2b14', '#b91c1c', 'COLA');
+      drawBottle(W * 0.72, H * 0.53, 1.0, '#ea580c', '#fb923c', '#c2410c', 'ORANGE');
+      studioCache['soda-cooler'] = c.toDataURL('image/png');
+    })();
+
+    // Wire all .integrated-photo elements immediately + staggered deduped real photo loader
+    (function wireIntegratedPhotos() {
+      const photoImgs = Array.from(document.querySelectorAll('.integrated-photo'));
+      const urlMap = {};
+
       photoImgs.forEach(img => {
-        const realSrc = img.dataset.real;
-        const studioKey = img.dataset.studio;
-        // Pre-seed instant studio render while real photo loads (prevents blank placeholder flash!)
-        if (studioCache[studioKey]) img.src = studioCache[studioKey];
-
-        const probe = new Image();
-        probe.referrerPolicy = 'no-referrer';
-        probe.onload = () => {
-          if (document.querySelector('.mode-btn.active')?.dataset.photoMode !== 'studio') {
-            img.src = realSrc;
-            img.dataset.realLoaded = 'true';
-          }
-        };
-        probe.onerror = () => {
-          img.dataset.realLoaded = 'false';
-          if (studioCache[studioKey]) img.src = studioCache[studioKey];
-        };
-        probe.src = realSrc;
+        const key = img.dataset.studio;
+        if (studioCache[key]) img.src = studioCache[key];
+        const url = img.dataset.real;
+        if (!urlMap[url]) urlMap[url] = [];
+        urlMap[url].push(img);
       });
 
-      // Toggle between Real Photos & 3D Studio Renders
+      // Stagger each UNIQUE URL by 160ms so Wikimedia never throws 429 rate-limit!
+      Object.keys(urlMap).forEach((url, idx) => {
+        setTimeout(() => {
+          const probe = new Image();
+          probe.referrerPolicy = 'no-referrer';
+          probe.onload = () => {
+            if (probe.naturalWidth > 0) {
+              urlMap[url].forEach(img => {
+                img.dataset.realLoaded = 'true';
+                if (document.querySelector('.mode-btn.active')?.dataset.photoMode !== 'studio') {
+                  img.src = url;
+                }
+              });
+            }
+          };
+          probe.onerror = () => {
+            urlMap[url].forEach(img => { img.dataset.realLoaded = 'false'; });
+          };
+          probe.src = url;
+        }, idx * 160);
+      });
+
       document.querySelectorAll('.mode-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
@@ -1147,12 +1137,14 @@
           });
         });
       });
+    })();
 
-      // ============================================================
-      // MAIN INTERACTIVE HERO 3D WEBGL SCENE
-      // ============================================================
+    // ============================================================
+    // HERO 3D WEBGL SCENE
+    // ============================================================
+    window.addEventListener('DOMContentLoaded', () => {
       const canvas = document.getElementById('hero-3d-canvas');
-      if (!canvas) return;
+      if (!canvas || typeof THREE === 'undefined') return;
 
       const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -1186,6 +1178,23 @@
       const fillLight = new THREE.DirectionalLight(0xd9f7ff, 1.0);
       fillLight.position.set(-5, 3, 4); scene.add(fillLight);
 
+      function makeCoconutTex() {
+        const c = document.createElement('canvas'); c.width = 512; c.height = 512;
+        const ctx = c.getContext('2d');
+        const g = ctx.createLinearGradient(0, 0, 0, 512);
+        g.addColorStop(0, '#7ccf52'); g.addColorStop(0.5, '#4c9936'); g.addColorStop(1, '#317325');
+        ctx.fillStyle = g; ctx.fillRect(0, 0, 512, 512);
+        for (let i = 0; i < 450; i++) {
+          ctx.strokeStyle = i % 2 === 0 ? 'rgba(215, 250, 145, 0.14)' : 'rgba(25, 75, 20, 0.12)';
+          ctx.lineWidth = Math.random() * 2.2 + 0.5;
+          const x = Math.random() * 512;
+          ctx.beginPath(); ctx.moveTo(x, 0);
+          ctx.bezierCurveTo(x + (Math.random() - 0.5) * 14, 170, x + (Math.random() - 0.5) * 14, 340, x, 512);
+          ctx.stroke();
+        }
+        const tex = new THREE.CanvasTexture(c); tex.encoding = THREE.sRGBEncoding; return tex;
+      }
+
       const stageGroup = new THREE.Group();
       scene.add(stageGroup);
 
@@ -1202,7 +1211,7 @@
           new THREE.Vector2(1.13,-0.25), new THREE.Vector2(1.07,0.35), new THREE.Vector2(0.87,0.78),
           new THREE.Vector2(0.77,0.88), new THREE.Vector2(0.67,0.86), new THREE.Vector2(0.65,0.45), new THREE.Vector2(0,0.45)
         ], 64),
-        new THREE.MeshStandardMaterial({ map: makeCoconutTex(1), roughness: 0.38, metalness: 0.03 })
+        new THREE.MeshStandardMaterial({ map: makeCoconutTex(), roughness: 0.38, metalness: 0.03 })
       );
       huskMesh.castShadow = true; huskMesh.receiveShadow = true; coconutGroup.add(huskMesh);
       const meatRim = new THREE.Mesh(new THREE.TorusGeometry(0.67, 0.068, 20, 64), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.25 }));
